@@ -8,24 +8,12 @@ import time
 from datetime import datetime
 from streamlit_autorefresh import st_autorefresh
 
-
-# ===============================
-# PAGE CONFIG
-# ===============================
-
 st.set_page_config(
     page_title="Number System Intelligence Lab",
-    layout="wide"
+    layout="wide"   
 )
-# ===============================
-# AUTO REFRESH EVERY SECOND
-# ==============================
 
 st_autorefresh(interval=1000, key="timer")
-
-# ===============================
-# VINTAGE NEON STYLE
-# ===============================
 
 st.markdown("""
 <style>
@@ -125,10 +113,6 @@ box-shadow:0 0 10px rgba(0,255,159,0.7);
 binary = "01 " * 400
 st.markdown(f'<div class="binary-rain">{binary}</div>', unsafe_allow_html=True)
 
-# ===============================
-# SESSION BOOT
-# ===============================
-
 def init_state():
 
     defaults = {
@@ -137,6 +121,12 @@ def init_state():
         "streak": 0,
         "session_start": time.time(),
         "game_q": None,
+        "game_ans": None,
+        "game_from": None,
+        "game_to": None,
+        "game_decimal": None,
+        "game_history": [],
+        "show_explanation": False,
         "convert_result": None
     }
 
@@ -146,9 +136,6 @@ def init_state():
 
 init_state()
     
-# ===============================
-# SESSION TIME
-# ==============================
 elapsed = int(time.time() - st.session_state.session_start)
 
 hours = elapsed // 3600
@@ -157,21 +144,10 @@ seconds = elapsed % 60
 
 session_time = f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
-# ===============================
-# HEADER
-# ===============================
-
 st.title("Number System Intelligence Lab")
 st.caption("Binary • Octal • Decimal • Hexadecimal • Data Integrity • 3D Visualization")
 
-# =============================
-# CPU Meter
-# =============================
 cpu = random.randint(10,90) # berfungsi sebagai placeholder untuk load CPU nyata yang dapat diintegrasikan dengan psutil atau library serupa untuk data real-time
-
-# ===============================
-# METRICS
-# ===============================
 
 col1,col2,col3,col4=st.columns(4)
 
@@ -208,23 +184,13 @@ with col4:
     """, unsafe_allow_html=True)
 st.divider()
 
-# ===============================
-# TABS
-# ===============================
-
-tab1,tab2,tab3,tab4,tab5,tab6,tab7,tab8 = st.tabs([
+tab1,tab2,tab3,tab4,tab5 = st.tabs([
 "🔄 Converter",
-"📂 Dataset Analyzer",
 "🧠 Binary Logic",
-"🛡 Error Detection Lab",
-"📡 Packet Simulator",
 "📊 Analytics Dashboard",
 "🎮 Learning Game",
 "🧊 3D Binary Visualizer"
 ])
-# ===============================
-# FUNCTIONS
-# ===============================
 
 def convert_number(value, base):
     """Convert number to all number systems"""
@@ -325,21 +291,11 @@ def render_binary_grid(binary):
                 unsafe_allow_html=True
             )
 
-
-# ===============================
-# SESSION STATE INIT
-# ===============================
-
 if "history" not in st.session_state:
     st.session_state.history = []
 
 if "convert_result" not in st.session_state:
     st.session_state.convert_result = None
-
-
-# ===============================
-# TAB 1 CONVERTER
-# ===============================
 
 with tab1:
 
@@ -361,7 +317,6 @@ with tab1:
             placeholder="Example: 25 / 11001 / 31 / 1F"
         )
 
-    # convert button
     if st.button("Convert Number"):
 
         if number == "":
@@ -384,18 +339,11 @@ with tab1:
         else:
 
             st.session_state.convert_result = result
-
-            # save history
             st.session_state.history.append({
                 "input": number,
                 "system": system,
                 "time": datetime.now()
             })
-
-
-    # ===============================
-    # SHOW RESULT (stable)
-    # ===============================
 
     if st.session_state.convert_result:
 
@@ -422,148 +370,8 @@ with tab1:
         st.subheader("Binary Visualization")
 
         render_binary_grid(result["binary"])
-# ===============================
-# TAB 2 DATASET ANALYZER (UPGRADED)
-# ===============================
 
 with tab2:
-
-    st.subheader("Dataset Conversion Analyzer")
-
-    file = st.file_uploader(
-        "Upload CSV Dataset",
-        type=["csv"]
-    )
-
-    if file is not None:
-
-        try:
-
-            df = pd.read_csv(file)
-
-            st.success("Dataset Loaded")
-
-            st.write("Dataset Preview")
-
-            st.dataframe(df.head(), use_container_width=True)
-
-            # =========================
-            # VALIDATION
-            # =========================
-
-            if "number" not in df.columns:
-
-                st.error("CSV must contain column named 'number'")
-                st.stop()
-
-            # =========================
-            # CLEAN DATA
-            # =========================
-
-            df["number"] = pd.to_numeric(df["number"], errors="coerce")
-
-            before = len(df)
-
-            df = df.dropna()
-
-            after = len(df)
-
-            if before != after:
-
-                st.warning(f"{before-after} invalid rows removed")
-
-            df["number"] = df["number"].astype(int)
-
-            # =========================
-            # CONVERSIONS
-            # =========================
-
-            df["binary"] = df["number"].apply(lambda x: bin(x)[2:])
-            df["octal"] = df["number"].apply(lambda x: oct(x)[2:])
-            df["hex"] = df["number"].apply(lambda x: hex(x)[2:].upper())
-
-            st.subheader("Converted Dataset")
-
-            st.dataframe(df, use_container_width=True)
-
-            # =========================
-            # DATASET STATISTICS
-            # =========================
-
-            st.subheader("Dataset Statistics")
-
-            col1, col2, col3 = st.columns(3)
-
-            col1.metric("Rows", len(df))
-            col2.metric("Min", df["number"].min())
-            col3.metric("Max", df["number"].max())
-
-            # =========================
-            # VISUALIZATION
-            # =========================
-
-            st.subheader("Dataset Distribution")
-
-            fig = px.histogram(
-                df,
-                x="number",
-                nbins=30,
-                template="plotly_dark"
-            )
-
-            st.plotly_chart(fig, use_container_width=True)
-
-            # =========================
-            # BINARY LENGTH ANALYSIS
-            # =========================
-
-            df["bit_length"] = df["binary"].apply(len)
-
-            fig2 = px.histogram(
-                df,
-                x="bit_length",
-                template="plotly_dark",
-                title="Binary Length Distribution"
-            )
-
-            st.plotly_chart(fig2, use_container_width=True)
-
-            # =========================
-            # DOWNLOAD OPTIONS
-            # =========================
-
-            st.subheader("Download Results")
-
-            col1, col2 = st.columns(2)
-
-            with col1:
-
-                st.download_button(
-                    "Download CSV",
-                    df.to_csv(index=False),
-                    "converted_dataset.csv",
-                    "text/csv"
-                )
-
-            with col2:
-
-                st.download_button(
-                    "Download JSON",
-                    df.to_json(orient="records"),
-                    "converted_dataset.json",
-                    "application/json"
-                )
-
-        except Exception as e:
-
-            st.error("Error processing dataset")
-            st.write(e)
-
-# ===============================
-# TAB 3 BINARY LOGIC LAB (UPGRADED)
-# ===============================
-
-with tab3:
 
     st.subheader("Binary Logic Simulator")
 
@@ -577,10 +385,6 @@ with tab3:
 
     if st.button("Compute Logic"):
 
-        # =========================
-        # VALIDATION
-        # =========================
-
         if a == "" or b == "":
             st.warning("Enter both binary numbers")
             st.stop()
@@ -588,10 +392,6 @@ with tab3:
         if not all(c in "01" for c in a+b):
             st.error("Inputs must be binary (0 or 1)")
             st.stop()
-
-        # =========================
-        # NORMALIZE LENGTH
-        # =========================
 
         max_len = max(len(a), len(b))
 
@@ -601,19 +401,11 @@ with tab3:
         A = int(a, 2)
         B = int(b, 2)
 
-        # =========================
-        # LOGIC OPERATIONS
-        # =========================
-
         AND = bin(A & B)[2:].zfill(max_len)
         OR = bin(A | B)[2:].zfill(max_len)
         XOR = bin(A ^ B)[2:].zfill(max_len)
         NAND = bin(~(A & B) & ((1 << max_len)-1))[2:].zfill(max_len)
         NOR = bin(~(A | B) & ((1 << max_len)-1))[2:].zfill(max_len)
-
-        # =========================
-        # RESULT TABLE
-        # =========================
 
         st.subheader("Logic Results")
 
@@ -624,10 +416,6 @@ with tab3:
 
         st.dataframe(df, use_container_width=True, hide_index=True)
 
-        # =========================
-        # BIT VISUALIZATION
-        # =========================
-
         st.subheader("Bitwise Visualization")
 
         st.write("A:", a)
@@ -635,10 +423,6 @@ with tab3:
         st.write("AND:", AND)
         st.write("OR:", OR)
         st.write("XOR:", XOR)
-
-        # =========================
-        # VISUAL GRID
-        # =========================
 
         st.subheader("Binary Grid")
 
@@ -661,11 +445,6 @@ with tab3:
                     "<div style='background:#111;border:1px solid #00ff9f;padding:20px;text-align:center;border-radius:6px'>0</div>",
                     unsafe_allow_html=True
                 )
-
-        # =========================
-        # TRUTH TABLE
-        # =========================
-
         st.subheader("Logic Truth Table")
 
         truth = pd.DataFrame({
@@ -677,256 +456,14 @@ with tab3:
         })
 
         st.dataframe(truth, use_container_width=True, hide_index=True)
-# ===============================
-# TAB 4 ERROR DETECTION LAB (UPGRADED)
-# ===============================
 
-with tab4:
-
-    st.subheader("Error Detection Laboratory")
-
-    data = st.text_input(
-        "Binary Data",
-        placeholder="Example: 101101"
-    )
-
-    if data:
-
-        # =========================
-        # VALIDATION
-        # =========================
-
-        if not all(c in "01" for c in data):
-
-            st.error("Input must contain only 0 and 1")
-            st.stop()
-
-        st.subheader("Input Data")
-
-        st.code(data)
-
-        # =========================
-        # PARITY BIT
-        # =========================
-
-        st.subheader("Parity Detection")
-
-        ones = data.count("1")
-
-        if ones % 2 == 0:
-            parity_type = "Even"
-            parity_bit = 0
-        else:
-            parity_type = "Odd"
-            parity_bit = 1
-
-        st.write("Number of 1 bits:", ones)
-        st.write("Parity Type:", parity_type)
-        st.write("Parity Bit:", parity_bit)
-
-        st.write("Data with parity:", data + str(parity_bit))
-
-        # =========================
-        # CRC DETECTION
-        # =========================
-
-        st.subheader("CRC Detection")
-
-        poly = st.selectbox(
-            "Generator Polynomial",
-            ["1011", "1101", "10011"]
-        )
-
-        crc_code = crc(data, poly)
-
-        transmitted = data + crc_code
-
-        st.write("Polynomial:", poly)
-        st.write("CRC Code:", crc_code)
-        st.write("Transmitted Data:", transmitted)
-
-        # =========================
-        # ERROR INJECTION
-        # =========================
-
-        st.subheader("Error Injection Simulator")
-
-        if st.button("Inject Random Error"):
-
-            pos = random.randint(0, len(transmitted)-1)
-
-            corrupted = list(transmitted)
-
-            corrupted[pos] = "1" if corrupted[pos]=="0" else "0"
-
-            corrupted = "".join(corrupted)
-
-            st.write("Original:", transmitted)
-            st.write("Corrupted:", corrupted)
-
-        # =========================
-        # BIT VISUALIZATION
-        # =========================
-
-        st.subheader("Binary Visualization")
-
-        bits = list(data)
-
-        cols = st.columns(len(bits))
-
-        for i, bit in enumerate(bits):
-
-            if bit == "1":
-
-                cols[i].markdown(
-                    "<div style='background:#00ff9f;color:black;padding:20px;text-align:center;border-radius:6px'>1</div>",
-                    unsafe_allow_html=True
-                )
-
-            else:
-
-                cols[i].markdown(
-                    "<div style='background:#111;border:1px solid #00ff9f;padding:20px;text-align:center;border-radius:6px'>0</div>",
-                    unsafe_allow_html=True
-                )
-
-# ===============================
-# TAB 5 PACKET SIMULATOR (UPGRADED)
-# ===============================
-
-with tab5:
-
-    st.subheader("Network Packet Error Simulator")
-
-    data = st.text_input(
-        "Binary Packet",
-        placeholder="Example: 1011010101"
-    )
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        error_count = st.slider(
-            "Number of Bit Errors",
-            1,
-            5,
-            1
-        )
-
-    with col2:
-        simulate = st.button("Inject Error")
-
-    if simulate:
-
-        # =========================
-        # VALIDATION
-        # =========================
-
-        if data == "":
-            st.warning("Enter packet data")
-            st.stop()
-
-        if not all(c in "01" for c in data):
-
-            st.error("Input must be binary")
-            st.stop()
-
-        # =========================
-        # ERROR INJECTION
-        # =========================
-
-        corrupted = list(data)
-
-        positions = random.sample(
-            range(len(data)),
-            min(error_count, len(data))
-        )
-
-        for i in positions:
-
-            corrupted[i] = "1" if corrupted[i] == "0" else "0"
-
-        corrupted = "".join(corrupted)
-
-        # =========================
-        # RESULT DISPLAY
-        # =========================
-
-        st.subheader("Transmission Result")
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-            st.write("Original Packet")
-            st.code(data)
-
-        with col2:
-            st.write("Corrupted Packet")
-            st.code(corrupted)
-
-        # =========================
-        # ERROR REPORT
-        # =========================
-
-        st.subheader("Error Report")
-
-        st.write("Error Positions:", positions)
-        st.write("Total Errors:", len(positions))
-
-        error_rate = len(positions) / len(data)
-
-        st.write("Error Rate:", round(error_rate * 100, 2), "%")
-
-        # =========================
-        # PACKET VISUALIZATION
-        # =========================
-
-        st.subheader("Packet Bit Visualization")
-
-        cols = st.columns(len(data))
-
-        for i, bit in enumerate(corrupted):
-
-            if i in positions:
-
-                cols[i].markdown(
-                    "<div style='background:#ff4b4b;color:white;padding:20px;text-align:center;border-radius:6px'>"
-                    + bit +
-                    "</div>",
-                    unsafe_allow_html=True
-                )
-
-            elif bit == "1":
-
-                cols[i].markdown(
-                    "<div style='background:#00ff9f;color:black;padding:20px;text-align:center;border-radius:6px'>1</div>",
-                    unsafe_allow_html=True
-                )
-
-            else:
-
-                cols[i].markdown(
-                    "<div style='background:#111;border:1px solid #00ff9f;padding:20px;text-align:center;border-radius:6px'>0</div>",
-                    unsafe_allow_html=True
-                )
-                
-# ===============================
-# TAB 6 ANALYTICS (UPGRADED)
-# ===============================
-
-with tab6:
+with tab3:
 
     st.subheader("Conversion Analytics Dashboard")
 
     if len(st.session_state.history) > 0:
-
-        # dataframe aman
         df = pd.DataFrame(st.session_state.history)
         df["system"] = df["system"].astype(str)
-
-        # =========================
-        # KPI METRICS
-        # =========================
 
         total = len(df)
 
@@ -943,10 +480,6 @@ with tab6:
         col4.metric("Hexadecimal", hexa)
 
         st.divider()
-
-        # =========================
-        # CHART AREA
-        # =========================
 
         col1, col2 = st.columns(2)
 
@@ -979,10 +512,6 @@ with tab6:
 
         st.divider()
 
-        # =========================
-        # TREND VISUALIZATION
-        # =========================
-
         st.markdown("### Activity Timeline")
 
         df["step"] = range(1, len(df)+1)
@@ -1005,10 +534,6 @@ with tab6:
 
         st.divider()
 
-        # =========================
-        # TABLE SUMMARY
-        # =========================
-
         summary = df["system"].value_counts().reset_index()
         summary.columns = ["System", "Count"]
 
@@ -1023,19 +548,11 @@ with tab6:
     else:
 
         st.info("No conversion data available yet")
-
-# ===============================
-# TAB 7 GAME (UPGRADED VERSION)
-# ===============================
-
-with tab7:
+with tab4:
 
     st.subheader("Number System Challenge")
 
-    # ==========================
-    # SESSION STATE INIT
-    # ==========================
-
+    # session state init
     if "score" not in st.session_state:
         st.session_state.score = 0
 
@@ -1060,9 +577,8 @@ with tab7:
     if "game_history" not in st.session_state:
         st.session_state.game_history = []
 
-    # ==========================
-    # GAME DASHBOARD
-    # ==========================
+    if "show_explanation" not in st.session_state:
+        st.session_state.show_explanation = False
 
     col1,col2,col3=st.columns(3)
 
@@ -1072,10 +588,8 @@ with tab7:
 
     st.divider()
 
-    # ==========================
-    # DIFFICULTY
-    # ==========================
 
+    # difficulty
     difficulty=st.selectbox(
         "Difficulty",
         ["Easy","Medium","Hard"]
@@ -1087,11 +601,6 @@ with tab7:
         min_val,max_val=20,255
     else:
         min_val,max_val=100,1024
-
-
-    # ==========================
-    # GENERATE QUESTION
-    # ==========================
 
     if st.session_state.game_q is None:
 
@@ -1109,8 +618,6 @@ with tab7:
 
             decimal=num
 
-            # question representation
-
             if from_sys=="Decimal":
                 q=str(decimal)
 
@@ -1122,8 +629,6 @@ with tab7:
 
             else:
                 q=hex(decimal)[2:].upper()
-
-            # answer
 
             if to_sys=="Decimal":
                 ans=str(decimal)
@@ -1137,17 +642,15 @@ with tab7:
             else:
                 ans=hex(decimal)[2:].upper()
 
+
             st.session_state.game_q=q
             st.session_state.game_ans=ans
             st.session_state.game_from=from_sys
             st.session_state.game_to=to_sys
             st.session_state.game_decimal=decimal
+            st.session_state.show_explanation=False
 
             st.rerun()
-
-    # ==========================
-    # SHOW QUESTION
-    # ==========================
 
     if st.session_state.game_q is not None:
 
@@ -1166,13 +669,11 @@ with tab7:
 
         col1,col2=st.columns(2)
 
-        # ==========================
-        # SUBMIT
-        # ==========================
-
         with col1:
 
             if st.button("Submit Answer"):
+
+                st.session_state.show_explanation=True
 
                 correct=user.upper()==ans.upper()
 
@@ -1190,7 +691,6 @@ with tab7:
                     st.error("Wrong Answer")
                     st.session_state.streak=0
 
-                # save history
 
                 st.session_state.game_history.append({
                     "question":q,
@@ -1201,72 +701,71 @@ with tab7:
                     "correct":correct
                 })
 
-                # ==========================
-                # EXPLANATION
-                # ==========================
-
-                st.markdown("### Explanation")
-
-                dec=st.session_state.game_decimal
-
-                st.write("Step 1: Convert to Decimal")
-
-                if st.session_state.game_from!="Decimal":
-
-                    st.write(f"{q} ({st.session_state.game_from}) = {dec} (Decimal)")
-
-                else:
-
-                    st.write(f"{dec} already Decimal")
-
-                st.write("Step 2: Convert Decimal → Target")
-
-                if st.session_state.game_to=="Binary":
-
-                    n=dec
-
-                    while n>0:
-
-                        st.write(f"{n} ÷ 2 = {n//2} remainder {n%2}")
-                        n//=2
-
-                elif st.session_state.game_to=="Octal":
-
-                    n=dec
-
-                    while n>0:
-
-                        st.write(f"{n} ÷ 8 = {n//8} remainder {n%8}")
-                        n//=8
-
-                elif st.session_state.game_to=="Hexadecimal":
-
-                    n=dec
-
-                    while n>0:
-
-                        r=n%16
-                        st.write(f"{n} ÷ 16 = {n//16} remainder {r}")
-                        n//=16
-
-                st.write("Correct Answer:",ans)
-
-        # ==========================
-        # NEXT QUESTION
-        # ==========================
 
         with col2:
 
             if st.button("Next Question"):
 
                 st.session_state.game_q=None
+                st.session_state.show_explanation=False
                 st.rerun()
 
 
-    # ==========================
-    # GAME HISTORY
-    # ==========================
+        # explanation (persistent)
+        if st.session_state.show_explanation:
 
+            st.markdown("### Explanation")
+
+            dec=st.session_state.game_decimal
+
+            st.write("Step 1: Convert to Decimal")
+
+            if st.session_state.game_from!="Decimal":
+
+                st.write(f"{q} ({st.session_state.game_from}) = {dec} (Decimal)")
+
+            else:
+
+                st.write(f"{dec} already Decimal")
+
+
+            st.write("Step 2: Convert Decimal → Target")
+
+            if st.session_state.game_to=="Binary":
+
+                n=dec
+
+                while n>0:
+
+                    st.write(f"{n} ÷ 2 = {n//2} remainder {n%2}")
+                    n//=2
+
+
+            elif st.session_state.game_to=="Octal":
+
+                n=dec
+
+                while n>0:
+
+                    st.write(f"{n} ÷ 8 = {n//8} remainder {n%8}")
+                    n//=8
+
+
+            elif st.session_state.game_to=="Hexadecimal":
+
+                n=dec
+
+                while n>0:
+
+                    r=n%16
+                    st.write(f"{n} ÷ 16 = {n//16} remainder {r}")
+                    n//=16
+
+
+            st.write("Correct Answer:",ans)
+
+
+    # history
     if st.session_state.game_history:
 
         st.subheader("Game History")
@@ -1274,11 +773,8 @@ with tab7:
         df=pd.DataFrame(st.session_state.game_history)
 
         st.dataframe(df,use_container_width=True)
-# ===============================
-# TAB 8 3D BINARY VISUALIZATION
-# ===============================
 
-with tab8:
+with tab5:
 
     st.subheader("3D Binary Visualization")
 
@@ -1294,10 +790,6 @@ with tab8:
     st.write("Binary Representation:", binary)
 
     bits = list(binary)
-
-    # ===============================
-    # CREATE 3D STRUCTURE
-    # ===============================
 
     x=[]
     y=[]
@@ -1322,10 +814,6 @@ with tab8:
         "bit":value,
         "label":label
     })
-
-    # ===============================
-    # 3D PLOT
-    # ===============================
 
     fig = px.scatter_3d(
         df,
@@ -1358,10 +846,6 @@ with tab8:
 
     st.plotly_chart(fig,use_container_width=True)
 
-    # ===============================
-    # BIT GRID VISUALIZATION
-    # ===============================
-
     st.subheader("Binary Bit Grid")
 
     cols = st.columns(len(bits))
@@ -1381,10 +865,6 @@ with tab8:
             "<div style='background:#111;border:1px solid #00ff9f;padding:20px;text-align:center;border-radius:6px'>0</div>",
             unsafe_allow_html=True
             )
-
-    # ===============================
-    # BINARY BREAKDOWN
-    # ===============================
 
     st.subheader("Binary Power Breakdown")
 
