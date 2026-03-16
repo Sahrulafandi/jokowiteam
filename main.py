@@ -241,15 +241,87 @@ seconds = elapsed % 60
 
 session_time = f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
-st.markdown(
-    """
-    <h1 style='text-align:center;'>Number System Intelligence Lab</h1>
-    <p style='text-align:center; color:#6b7280; font-size:0.95rem;'>
-    Explore Binary • Octal • Decimal • Hexadecimal • 3D Bits in One Interactive Lab
-    </p>
-    """,
-    unsafe_allow_html=True
-)
+st.markdown("""
+<style>
+
+.hero{
+    text-align:center;
+    padding:45px 20px;
+    border-radius:18px;
+    background: linear-gradient(135deg,#f8fafc,#eef2ff);
+    border:1px solid #e5e7eb;
+    margin-bottom:40px;  /* jarak ke bawah */
+}
+
+.hero-title{
+    font-size:48px;
+    font-weight:700;
+    color:#2563eb;   /* biru modern */
+    margin-bottom:12px;
+    letter-spacing:0.5px;
+}
+
+.hero-subtitle{
+    font-size:18px;
+    color:#4b5563;
+    max-width:800px;
+    margin:auto;
+    line-height:1.6;
+}
+
+.hero-divider{
+    width:70px;
+    height:3px;
+    background:linear-gradient(90deg,#6366f1,#06b6d4);
+    margin:18px auto;
+    border-radius:10px;
+}
+
+.metric-card{
+    background:white;
+    padding:25px 40px;
+    border-radius:14px;
+    border:1px solid #e5e7eb;
+    text-align:center;
+    box-shadow:0 8px 20px rgba(0,0,0,0.05);
+    margin-top:-20px;   /* naik sedikit ke atas */
+}
+
+.metric-value{
+    font-size:36px;
+    font-weight:700;
+    color:#6366f1;
+}
+
+.metric-label{
+    font-size:14px;
+    color:#6b7280;
+    letter-spacing:1px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+st.markdown("""
+<div class="hero">
+
+<div class="hero-title">
+Number System Intelligence Lab
+</div>
+
+<div class="hero-divider"></div>
+
+<div class="hero-subtitle">
+An Interactive Learning Environment for Understanding Binary, Octal,
+Decimal, and Hexadecimal Systems through Visualization, Analytics,
+and Simulation.
+</div>
+
+</div>
+""", unsafe_allow_html=True)
+
+
 col1, = st.columns(1)
 
 with col1:
